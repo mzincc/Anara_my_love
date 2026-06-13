@@ -1,0 +1,4 @@
+const C='oraza-v1';const A=['./','./index.html','./manifest.json','./music.mp3','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
+self.addEventListener('install',function(e){self.skipWaiting();e.waitUntil(caches.open(C).then(function(c){return c.addAll(A).catch(function(){});}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C;}).map(function(k){return caches.delete(k);}));}));self.clients.claim();});
+self.addEventListener('fetch',function(e){if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request).then(function(res){var cp=res.clone();caches.open(C).then(function(c){c.put(e.request,cp).catch(function(){});});return res;}).catch(function(){return caches.match('./index.html');});}));});
